@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadja Script - Hindustani Notation</title>
+    <!-- We keep Noto Sans just for the UI and titles, but remove it from the typing area -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-body: #f8fafc;
+            --bg-surface: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Noto Sans', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background-color: var(--bg-surface);
+            width: 100%;
+            max-width: 1000px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border-top: 8px solid var(--primary);
+            box-sizing: border-box;
+        }
+
+        h1 { text-align: center; margin: 0 0 5px 0; color: #0f172a; }
+        .subtitle { text-align: center; color: var(--text-muted); font-weight: 500; margin-bottom: 30px; font-size: 15px; }
+
+        /* THE FIX: Pure Local System Font Stack. No Web Font Subsetting allowed here! */
+        textarea {
+            width: 100%;
+            height: 250px;
+            font-size: 34px;
+            font-family: "Segoe UI", "Arial Unicode MS", Arial, Helvetica, sans-serif;
+            line-height: 2.2; 
+            letter-spacing: 6px; 
+            padding: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            box-sizing: border-box;
+            resize: vertical;
+            transition: border-color 0.2s;
+            color: #1e293b;
+            font-weight: 600;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Controls */
+        .controls { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; }
+        .btn-group { display: flex; gap: 10px; }
+        
+        button {
+            font-size: 16px; font-weight: bold; padding: 10px 24px; border-radius: 6px; cursor: pointer; transition: all 0.2s; border: none;
+        }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-secondary { background-color: #f1f5f9; color: #334155; border: 1px solid var(--border-color); }
+        .btn-secondary:hover { background-color: #e2e8f0; }
+
+        #copymes {
+            color: #16a34a; font-weight: bold; background: #f0fdf4; padding: 8px 16px; border-radius: 6px; opacity: 0; transition: opacity 0.3s;
+        }
+
+        /* Keyboard Layout */
+        .keyboard-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 30px; margin-top: 30px; }
+        @media (max-width: 768px) { .keyboard-grid { grid-template-columns: 1fr; } }
+        
+        .section-title {
+            font-size: 12px; font-weight: bold; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;
+            border-bottom: 2px solid #bfdbfe; padding-bottom: 8px; margin-bottom: 15px;
+        }
+
+        .keys-container { display: grid; gap: 10px; }
+        .col-2 { grid-template-columns: repeat(2, 1fr); }
+        .col-4 { grid-template-columns: repeat(4, 1fr); }
+
+        .key {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: 6px;
+            padding: 12px; cursor: pointer; transition: all 0.1s; min-height: 60px;
+        }
+        .key:hover { background-color: #eff6ff; border-color: #60a5fa; color: var(--primary); }
+        
+        /* Keys match the textarea font so they don't jump either */
+        .key .symbol { font-size: 30px; font-weight: 600; color: var(--primary); font-family: "Segoe UI", "Arial Unicode MS", Arial, Helvetica, sans-serif; line-height: 1; }
+        .key .label { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 4px; font-family: 'Noto Sans', sans-serif; }
+        
+        .key-flat { font-size: 20px; color: #1e293b; font-weight: bold; font-family: "Segoe UI", Arial, sans-serif;}
+        .key-arc { background-color: #dbeafe; border-color: #93c5fd; }
+
+        /* Guide */
+        .guide {
+            background-color: #eff6ff; border: 1px solid #dbeafe; padding: 25px; border-radius: 8px; margin-top: 30px; line-height: 1.6;
+        }
+        .guide h3 { margin-top: 0; color: #1e3a8a; font-size: 18px; margin-bottom: 15px; }
+        .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; font-size: 14px; }
+        .guide code { background: white; border: 1px solid var(--border-color); padding: 2px 6px; border-radius: 4px; font-weight: bold; color: var(--primary); }
+        .guide ul { margin: 0; padding-left: 20px; }
+        .pro-tip { background: white; padding: 12px; border-left: 4px solid #3b82f6; border-radius: 4px; margin-top: 15px; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Shadja Script - Hindustani Notation</h1>
+    <div class="subtitle">
+        An Initiative by 
+        <a href="https://youtube.com/@shadjakalakendra7408" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: none; font-weight: bold; border-bottom: 1px dashed var(--primary);">
+            Shadja Kala Kendra
+        </a>, Bengaluru
+    </div>
+
+    <textarea id="bar" autofocus autocomplete="off" spellcheck="false" placeholder="S R G M P D N"></textarea>
+
+    <div class="controls">
+        <div class="btn-group">
+            <button class="btn-primary" onclick="copyText()">Copy Notation</button>
+            <button class="btn-secondary" onclick="clearText()">Clear</button>
+        </div>
+        <span id="copymes">✔ Copied successfully!</span>
+    </div>
+
+    <!-- On-Screen Keyboard -->
+    <div class="keyboard-grid">
+        <!-- Octave & Pitch Marks -->
+        <div>
+            <div class="section-title">Centered Modifiers</div>
+            <div class="keys-container col-2">
+                <div class="key" onclick="insertChar('\u0307')"><span class="symbol">S&#x0307;</span><span class="label">Taar (High)</span></div>
+                <div class="key" onclick="insertChar('\u0323')"><span class="symbol">N&#x0323;</span><span class="label">Mandra (Low)</span></div>
+                <div class="key" onclick="insertChar('\u0331')"><span class="symbol">R&#x0331;</span><span class="label">Komal (Flat)</span></div>
+                <div class="key" onclick="insertChar('ˈ')"><span class="symbol">Mˈ</span><span class="label">Teevra (Sharp)</span></div>
+            </div>
+        </div>
+
+        <!-- Rhythm & Phrasing -->
+        <div>
+            <div class="section-title">Rhythm, Beats & Phrasing</div>
+            <div class="keys-container col-4">
+                <div class="key key-arc" onclick="insertChar('\u0361')" title="Type ^ between notes"><span class="symbol" style="color: #1e40af;">P&#x0361;D</span></div>
+                <div class="key key-flat" onclick="insertChar('-')" title="Extend Beat">-</div>
+                <div class="key key-flat" onclick="insertChar(' ')" title="Space"><span class="label" style="margin:0;">SPACE</span></div>
+                <div class="key key-flat" onclick="insertChar('×')" title="Sam (First Beat)">×</div>
+                <div class="key key-flat" onclick="insertChar('0')" title="Khali">0</div>
+                <div class="key key-flat" onclick="insertChar('|')" title="Vibhaag (Bar Line)">|</div>
+                <div class="key key-flat" onclick="insertChar('||')" title="End (Double Bar)">||</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="guide">
+        <h3>Keyboard Shortcuts</h3>
+        <div class="guide-grid">
+            <div>
+                <strong style="color: #1e3a8a; display: block; margin-bottom: 8px;">Octave & Modifiers (Type after note)</strong>
+                <ul style="list-style-type: none; padding: 0; line-height: 2;">
+                    <li><code>:</code> &rarr; Taar / High Octave (S&#x0307;)</li>
+                    <li><code>=</code> &rarr; Mandra / Low Octave (N&#x0323;)</li>
+                    <li><code>_</code> &rarr; Komal / Flat (R&#x0331;)</li>
+                    <li><code>+</code> &rarr; Teevra / Sharp (M&#x030D;)</li>
+                </ul>
+                <div class="pro-tip">
+                    <strong style="color:#64748b; font-size:11px; text-transform:uppercase;">Flawless Stacking:</strong><br>
+                    Type Mandra then Komal (<code>=_</code>) and it will stack them flawlessly without collision: <strong>D&#x0323;&#x0331;</strong>
+                </div>
+            </div>
+            <div>
+                <strong style="color: #1e3a8a; display: block; margin-bottom: 8px;">Phrasing & Beats</strong>
+                <ul style="list-style-type: none; padding: 0; line-height: 2;">
+                    <li><code>^</code> &rarr; Fast Swara Arc (P&#x0361;D)</li>
+                    <li><code>*</code> &rarr; Sam Beat Cross (×)</li>
+                    <li><code>/</code> &rarr; Vibhaag (|)</li>
+                    <li><code>-</code> &rarr; Extender Dash (-)</li>
+                </ul>
+                <div class="pro-tip">
+                    <strong style="color:#64748b; font-size:11px; text-transform:uppercase;">Long Arcs (Meend):</strong><br>
+                    To put an arc over 3 or 4 notes, simply type the <code>^</code> symbol between <strong>every</strong> note to chain them together. Example: <code>S^R^G^M</code> becomes <strong>S&#x0361;R&#x0361;G&#x0361;M</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Transliteration Engine
+const replacements = [
+    // 1. Auto-Capitalize Basic Swaras
+    [/s/g, "S"], 
+    [/r/g, "R"], 
+    [/g/g, "G"], 
+    [/m/g, "M"], 
+    [/p/g, "P"], 
+    [/d/g, "D"], 
+    [/n/g, "N"],
+
+    // 2. True Combining Modifiers
+    [/:/g, "\u0307"],   // Taar (Combining Dot Above)
+    [/=/g, "\u0323"],   // Mandra (Combining Dot Below)
+    [/_/g, "\u0331"],   // Komal (Combining Macron Below)
+    [/\+/g, "ˈ"],       // Teevra (High Vertical Line Spacing) U+02C8
+    // [/\+/g, "\u030D"],  // Teevra (Combining Vertical Line Above)
+    
+    // Auto-sort modifier rules if typed backward, prioritizing dot first
+    [/\u0331\u0323/g, "\u0323\u0331"], 
+
+    // 3. Rhythm and Formatting
+    [/\^/g, "\u0361"],  // Fast Swara Arc (Combining Double Inverted Breve)
+    [/\*/g, "×"],       // Sam
+    [/\//g, "|"],       // Quick bar line mapping
+];
+
+function transform(txt) {
+    let result = txt;
+    for (const [regex, replacement] of replacements) {
+        result = result.replace(regex, replacement);
+    }
+    return result;
+}
+
+// DOM Setup
+document.addEventListener("DOMContentLoaded", () => {
+    const textarea = document.getElementById("bar");
+
+    textarea.addEventListener("input", () => {
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const scrollTop = textarea.scrollTop;
+        const originalText = textarea.value;
+
+        if (start === 0 && end === originalText.length) {
+            textarea.value = transform(originalText);
+            textarea.selectionStart = 0;
+            textarea.selectionEnd = textarea.value.length;
+        } else {
+            textarea.value = transform(originalText);
+            let beforeCursorOriginal = originalText.substring(0, start);
+            beforeCursorOriginal = transform(beforeCursorOriginal);
+            textarea.selectionStart = textarea.selectionEnd = beforeCursorOriginal.length;
+        }
+        textarea.scrollTop = scrollTop;
+    });
+});
+
+// UI Functions
+function insertChar(char) {
+    const textarea = document.getElementById("bar");
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const text = textarea.value;
+
+    textarea.value = text.substring(0, start) + char + text.substring(end);
+    textarea.selectionStart = textarea.selectionEnd = start + char.length;
+    textarea.focus();
+    textarea.dispatchEvent(new Event('input')); 
+}
+
+function clearText() {
+    const textarea = document.getElementById("bar");
+    textarea.value = '';
+    textarea.focus();
+}
+
+function copyText() {
+    const textarea = document.getElementById("bar");
+    let text = textarea.value;
+    
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(showSuccess);
+    } else {
+        textarea.select();
+        try {
+            document.execCommand('copy');
+            showSuccess();
+        } catch (err) {
+            console.error('Fallback copy failed', err);
+        }
+    }
+
+    function showSuccess() {
+        const msg = document.getElementById("copymes");
+        msg.style.opacity = 1;
+        setTimeout(() => msg.style.opacity = 0, 2000);
+        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+    }
+}
+</script>
+</body>
+</html>
